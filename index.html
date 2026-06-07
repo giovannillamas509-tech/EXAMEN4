@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de Verbos</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+h1{
+    text-align:center;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#ff9800;
+    color:white;
+}
+
+input{
+    width:90%;
+    padding:6px;
+    text-align:center;
+}
+
+.correct{
+    background:#c8f7c5;
+}
+
+.incorrect{
+    background:#ffc9c9;
+}
+
+.buttons{
+    text-align:center;
+    margin-top:20px;
+}
+
+button{
+    padding:10px 20px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+#gradeBtn{
+    background:#28a745;
+}
+
+#resetBtn{
+    background:#dc3545;
+}
+
+#result{
+    text-align:center;
+    margin-top:20px;
+    font-size:22px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Examen de Verbos en Inglés</h1>
+
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Infinitive</th>
+<th>Past</th>
+<th>Spanish</th>
+</tr>
+</thead>
+
+<tbody id="quizBody"></tbody>
+
+</table>
+
+<div class="buttons">
+<button id="gradeBtn" onclick="gradeExam()">Calificar</button>
+<button id="resetBtn" onclick="resetExam()">Reiniciar</button>
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const verbs = [
+
+{inf:"to learn",past:"learned",spa:"aprender"},
+{inf:"to like",past:"liked",spa:"gustar"},
+{inf:"to listen",past:"listened",spa:"escuchar"},
+{inf:"to live",past:"lived",spa:"vivir"},
+{inf:"to look",past:"looked",spa:"mirar"},
+{inf:"to love",past:"loved",spa:"amar"},
+{inf:"to miss",past:"missed",spa:"extrañar"},
+{inf:"to need",past:"needed",spa:"necesitar"},
+{inf:"to open",past:"opened",spa:"abrir"},
+{inf:"to paint",past:"painted",spa:"pintar"},
+{inf:"to plan",past:"planned",spa:"planear"},
+{inf:"to plant",past:"planted",spa:"plantar"},
+{inf:"to rain",past:"rained",spa:"llover"},
+{inf:"to smoke",past:"smoked",spa:"fumar"},
+{inf:"to start",past:"started",spa:"empezar"},
+{inf:"to stay",past:"stayed",spa:"permanecer"},
+{inf:"to stop",past:"stopped",spa:"detener"},
+{inf:"to talk",past:"talked",spa:"platicar"},
+{inf:"to try",past:"tried",spa:"tratar"},
+{inf:"to wait",past:"waited",spa:"esperar"},
+{inf:"to walk",past:"walked",spa:"caminar"},
+{inf:"to want",past:"wanted",spa:"querer"},
+{inf:"to wash",past:"washed",spa:"lavar"},
+{inf:"to wish",past:"wished",spa:"desear"},
+{inf:"to work",past:"worked",spa:"trabajar"},
+
+{inf:"to know",past:"knew",spa:"saber"},
+{inf:"to leave",past:"left",spa:"salir"},
+{inf:"to lend",past:"lent",spa:"prestar"},
+{inf:"to lose",past:"lost",spa:"perder"},
+{inf:"to make",past:"made",spa:"hacer"},
+{inf:"to meet",past:"met",spa:"conocer"},
+{inf:"to pay",past:"paid",spa:"pagar"},
+{inf:"to read",past:"read",spa:"leer"},
+{inf:"to ride",past:"rode",spa:"montar"},
+{inf:"to run",past:"ran",spa:"correr"},
+{inf:"to say",past:"said",spa:"decir"},
+{inf:"to see",past:"saw",spa:"ver"},
+{inf:"to send",past:"sent",spa:"enviar"},
+{inf:"to sit",past:"sat",spa:"sentar"},
+{inf:"to sing",past:"sang",spa:"cantar"},
+{inf:"to sleep",past:"slept",spa:"dormir"},
+{inf:"to speak",past:"spoke",spa:"hablar"},
+{inf:"to spend",past:"spent",spa:"gastar"},
+{inf:"to swim",past:"swam",spa:"nadar"},
+{inf:"to take",past:"took",spa:"tomar"},
+{inf:"to teach",past:"taught",spa:"enseñar"},
+{inf:"to tell",past:"told",spa:"decir"},
+{inf:"to think",past:"thought",spa:"pensar"},
+{inf:"to understand",past:"understood",spa:"entender"},
+{inf:"to write",past:"wrote",spa:"escribir"}
+
+];
+let currentVerbs = [];
+
+function shuffle(array){
+    for(let i=array.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [array[i],array[j]]=[array[j],array[i]];
+    }
+}
+
+function createExam(){
+
+    currentVerbs=[...verbs];
+    shuffle(currentVerbs);
+
+    const tbody=document.getElementById("quizBody");
+    tbody.innerHTML="";
+
+    currentVerbs.forEach((verb,index)=>{
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${index+1}</td>
+            <td>${verb.inf}</td>
+            <td>
+                <input type="text" id="past${index}">
+            </td>
+            <td>
+                <input type="text" id="spa${index}">
+            </td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("result").innerHTML="";
+}
+
+function gradeExam(){
+
+    let score=0;
+    let total=currentVerbs.length*2;
+
+    currentVerbs.forEach((verb,index)=>{
+
+        const pastInput=document.getElementById(`past${index}`);
+        const spaInput=document.getElementById(`spa${index}`);
+
+        if(
+            pastInput.value.trim().toLowerCase()===
+            verb.past.toLowerCase()
+        ){
+            score++;
+            pastInput.className="correct";
+        }else{
+            pastInput.className="incorrect";
+        }
+
+        if(
+            spaInput.value.trim().toLowerCase()===
+            verb.spa.toLowerCase()
+        ){
+            score++;
+            spaInput.className="correct";
+        }else{
+            spaInput.className="incorrect";
+        }
+
+    });
+
+    const percentage=Math.round((score/total)*100);
+
+    document.getElementById("result").innerHTML=
+    `Puntuación: ${score} / ${total} (${percentage}%)`;
+}
+
+function resetExam(){
+
+    createExam();
+
+    document.querySelectorAll("input").forEach(input=>{
+        input.value="";
+        input.className="";
+    });
+
+}
+
+createExam();
+
+</script>
+
+</body>
+</html>
